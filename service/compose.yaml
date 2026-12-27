@@ -1,0 +1,27 @@
+services:
+  voice:
+    build: .
+    restart: unless-stopped
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 256m
+    pids_limit: 100
+    logging:
+      options: { max-size: "10m", max-file: "3" }
+    ports: ["127.0.0.1:3100:3100"]
+    env_file: .env
+    environment:
+      HOST: 0.0.0.0
+      PORT: 3100
+      DATA_DIR: /app/data
+    volumes:
+      - usage:/app/data
+    networks: [vexi]
+networks:
+  # Created by the Vexi server's compose file. The Cloudflare tunnel is not on it.
+  vexi:
+    external: true
+    name: vexi-app
+volumes:
+  usage:

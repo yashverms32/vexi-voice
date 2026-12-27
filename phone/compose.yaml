@@ -1,0 +1,41 @@
+# Speed trial for step 1 of the iPhone app. Run: docker compose run --rm --build trial
+services:
+  trial:
+    profiles: ["trial"]
+    build: .
+    image: vexi-phone-trial
+    command: ["python", "-u", "trial.py"]
+    healthcheck:
+      disable: true
+    network_mode: none
+    read_only: true
+    # The voice library loads a copy of itself from /tmp, so /tmp must allow programs to run.
+    tmpfs: ["/tmp:exec,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1500m
+    pids_limit: 100
+  phone:
+    build: .
+    image: vexi-phone
+    restart: unless-stopped
+    env_file: .env
+    read_only: true
+    tmpfs: ["/tmp:exec,size=64m"]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+    mem_limit: 1800m
+    pids_limit: 100
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    networks:
+      - vexi-app
+      - vexi-phone
+networks:
+  vexi-app:
+    external: true
+  vexi-phone:
+    name: vexi-phone
